@@ -1,0 +1,15 @@
+# Build
+/build
+*.iml
+.gradle
+/local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Downloaded cloudflared binaries (use download_cloudflared.sh to fetch)
+src/main/jniLibs/*/libcloudflared.so
+
+# OS
+.DS_Store
