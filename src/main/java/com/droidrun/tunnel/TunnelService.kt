@@ -102,8 +102,10 @@ class TunnelService : Service() {
         val activeTunnels = tunnelManagers.count { it.value.isRunning() }
         val contentText = if (activeTunnels > 0) {
             "Tunnels are active ($activeTunnels running)"
+        } else if (tunnelManagers.isNotEmpty()) {
+            "Starting tunnels..."
         } else {
-            "Tunnels are active"
+            "Tunnel service running"
         }
 
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)

@@ -36,26 +36,17 @@ object TunnelInstaller {
         if (!binaryFile.canExecute()) {
             Log.d(TAG, "Setting executable permission on cloudflared binary")
             try {
-                val process = Runtime.getRuntime().exec("chmod 755 ${binaryFile.absolutePath}")
+                val process = Runtime.getRuntime().exec(arrayOf("chmod", "755", binaryFile.absolutePath))
                 val exitCode = process.waitFor()
                 if (exitCode != 0) {
-                    throw TunnelInstallException(
-                        "Failed to set executable permission on cloudflared binary. Exit code: $exitCode"
-                    )
+                    Log.w(TAG, "chmod returned non-zero exit code: $exitCode, will still try to execute")
                 }
             } catch (e: Exception) {
-                if (e is TunnelInstallException) throw e
-                throw TunnelInstallException(
-                    "Failed to set executable permission on cloudflared binary: ${e.message}",
-                    e
-                )
+                Log.w(TAG, "Failed to chmod, will still try to execute: ${e.message}")
             }
 
-            // Verify permission was set
             if (!binaryFile.canExecute()) {
-                throw TunnelInstallException(
-                    "cloudflared binary is not executable after chmod"
-                )
+                Log.w(TAG, "canExecute() still false after chmod, attempting to execute anyway")
             }
         }
 

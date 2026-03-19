@@ -23,7 +23,7 @@ class TunnelLogParser(
 ) {
     companion object {
         private const val RING_BUFFER_SIZE = 200
-        private val URL_PATTERN = Regex("https://[a-z0-9-]+\\.trycloudflare\\.com")
+        private val URL_PATTERN = Regex("https://(?!api\\.)[a-z0-9-]+\\.trycloudflare\\.com")
     }
 
     private val running = AtomicBoolean(false)
