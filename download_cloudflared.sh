@@ -16,21 +16,23 @@ echo "Latest version: $LATEST_TAG"
 
 BASE_URL="https://github.com/cloudflare/cloudflared/releases/download/$LATEST_TAG"
 
-# 定义下载映射: github_asset_name -> jniLibs_abi_dir
-declare -A ARCH_MAP=(
-    ["cloudflared-linux-arm64"]="arm64-v8a"
-    ["cloudflared-linux-arm"]="armeabi-v7a"
-    ["cloudflared-linux-386"]="x86"
+# 定义下载映射 (兼容 bash 3.x): github_asset_name:jniLibs_abi_dir
+ARCH_PAIRS=(
+    "cloudflared-linux-arm64:arm64-v8a"
+    "cloudflared-linux-arm:armeabi-v7a"
+    "cloudflared-linux-386:x86"
 )
 
 # 确保目录存在
-for abi_dir in "${ARCH_MAP[@]}"; do
+for pair in "${ARCH_PAIRS[@]}"; do
+    abi_dir="${pair#*:}"
     mkdir -p "$JNILIBS_DIR/$abi_dir"
 done
 
 # 下载每个架构
-for asset_name in "${!ARCH_MAP[@]}"; do
-    abi_dir="${ARCH_MAP[$asset_name]}"
+for pair in "${ARCH_PAIRS[@]}"; do
+    asset_name="${pair%%:*}"
+    abi_dir="${pair#*:}"
     target="$JNILIBS_DIR/$abi_dir/libcloudflared.so"
     echo "Downloading $asset_name -> $abi_dir/libcloudflared.so ..."
     curl -L -o "$target" "$BASE_URL/$asset_name"

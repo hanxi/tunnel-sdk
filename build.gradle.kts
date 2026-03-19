@@ -4,6 +4,21 @@ plugins {
     id("maven-publish")
 }
 
+// Download cloudflared binaries before build if not already present
+val downloadCloudflared by tasks.registering(Exec::class) {
+    val arm64 = file("src/main/jniLibs/arm64-v8a/libcloudflared.so")
+    val armv7 = file("src/main/jniLibs/armeabi-v7a/libcloudflared.so")
+    val x86 = file("src/main/jniLibs/x86/libcloudflared.so")
+    onlyIf { !arm64.exists() || !armv7.exists() || !x86.exists() }
+    commandLine("bash", "download_cloudflared.sh")
+}
+
+tasks.configureEach {
+    if (name == "preBuild") {
+        dependsOn(downloadCloudflared)
+    }
+}
+
 android {
     namespace = "com.droidrun.tunnel"
     compileSdk = 34
