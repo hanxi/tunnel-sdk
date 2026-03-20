@@ -9,7 +9,8 @@ val downloadCloudflared by tasks.registering(Exec::class) {
     val arm64 = file("src/main/jniLibs/arm64-v8a/libcloudflared.so")
     val armv7 = file("src/main/jniLibs/armeabi-v7a/libcloudflared.so")
     val x86 = file("src/main/jniLibs/x86/libcloudflared.so")
-    onlyIf { !arm64.exists() || !armv7.exists() || !x86.exists() }
+    val x86_64 = file("src/main/jniLibs/x86_64/libcloudflared.so")
+    onlyIf { !arm64.exists() || !armv7.exists() || !x86.exists() || !x86_64.exists() }
     commandLine("bash", "download_cloudflared.sh")
 }
 
